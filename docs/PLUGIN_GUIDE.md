@@ -122,6 +122,114 @@ V2 默认使用 `config_schema` 自动生成配置界面。需要自定义 Vue �
 保存时同一路径的 `********` 会保留已保存值。列表删除或重排会改变下标，须先按原路径读取
 待保留行的敏感值，再提交调整后的数组；原生配置表单会自动完成这一步。
 
+### 命名分身（多实例）
+
+在「我的插件」的操作菜单选择「创建分身」，填写名称即可创建。默认不复制配置、
+不启用；勾选「复制当前配置」时，会复制该实例的配置、账号范围和通知渠道设置，
+不复制运行数据。分身可以独立配置、启停、重命名和删除。
+
+主插件与分身共用一套插件代码和版本更新。各分身的配置、数据目录、KV、定时任务、
+API、功能页和仪表盘卡片使用独立命名空间。更新原插件时，系统重启原本运行中的
+实例，不会顺便启用已停用的主插件或分身。卸载原插件前需先删除分身；删除分身保留
+它的运行数据，不删除插件代码或其他实例。
+
+插件开发时遵守以下约定：
+
+- `ctx.plugin_id` 是当前运行实例的 ID，分身有自己的 ID；`ctx.source_plugin_id`
+  是原插件 ID。静态 `__plugin__["id"]` 仍填写原插件 ID。
+- 使用 `ctx.config`、`ctx.data_dir`、`ctx.storage` 及 `ctx` 提供的路由、调度、
+  卡片和页面接口，不要写死原插件的数据路径或 API 地址。
+- Vue 页面通过 `host.pluginId` 和 `host.callApi(...)` 访问当前实例。
+- 分身也支持 `instance_mode: "account"`，每个分身下的账号上下文继续独立。
+- 分身不是进程沙箱。硬编码的外部文件路径、第三方库全局状态及外部账号行为，
+  仍需插件作者自行避免冲突。
+
+### 独立功能页
+
+插件可以在导航中提供独立功能页，不必将全部功能放在配置弹窗里。页面仍然使用插件
+随包发布的 `frontend/dist` 模块联邦组件，不接受外部网址、服务器文件路径或任意 HTML。
+独立功能页不要求 `render_mode="vue"`；配置界面可以继续使用 `config_schema`。
+
+每个插件实例只注册一个独立入口。侧栏和「插件功能」目录显示插件或分身名称，
+点击后整个内容区域由插件作者的组件绘制。平台不额外添加标题、功能标签、配置
+按钮或说明；插件自行安排页面布局、导航、列表和操作。命名分身拥有自己的入口。
+侧栏的「插件功能」分组位于「运行概览」和「插件管理」之间，插件入口作为二级菜单；
+可收起或展开分组，收起不会停止插件或关闭已经打开的页面。
+
+用户可在「插件功能」目录为每个插件或分身切换「侧栏显示」。隐藏只移除侧栏快捷
+入口，不停用插件，不影响任务运行，也不限制从目录或原链接打开独立页面；主插件
+和分身分别设置。显示偏好随当前管理员的界面设置保存，换浏览器或手机访问也会
+保留。「插件功能」目录入口始终可用，可随时恢复侧栏显示。
+
+```python
+async def setup(ctx):
+    ctx.pages.register(
+        "overview",
+        title="任务总览",
+        component="./Overview",
+        icon="layout-dashboard",
+        description="查看任务记录和处理结果",
+        order=0,
+    )
+
+    @ctx.on_api("status")
+    async def status(request):
+        return {"recent": await ctx.storage.get("recent", [])}
+```
+
+前端构建时将对应组件作为模块暴露，例如：
+
+```javascript
+federation({
+  name: 'my_plugin',
+  filename: 'remoteEntry.js',
+  exposes: { './Overview': './src/Overview.vue' },
+  shared: ['vue'],
+})
+```
+
+组件接收 `pluginId` 与 `host` props，沿用配置组件的 `host.getConfig()`、
+`host.saveConfig(values)`、`host.callApi(path, options)`、`host.revealSecret(field)`、
+`host.toast` 和 `host.ui` 能力。敏感字段的掩码与按字段读取规则不变。
+插件 API 使用当前页面所属实例的命名空间，不要自行拼接原始插件 ID 请求其他实例。
+
+插件可通过 `host.route.path` 和 `host.route.query` 读取当前入口内的路由，它们是只读
+响应式数据。入口根路径为 `/`；例如打开历史记录可调用：
+
+```javascript
+await host.navigate('/records?view=recent')
+// 替换当前历史项；省略选项时新增历史项。
+await host.navigate('/records?view=all', { replace: true })
+await host.navigate('/')
+```
+
+平台将这些本地路径限制在当前插件实例的入口下，不接受外部网址、`..` 越界路径
+或 hash。浏览器前进和后退会更新 `host.route`；入口内导航不重新挂载插件组件。
+业务子页的界面和切换方式由插件决定，无需为每个子页重复注册入口。
+
+`ctx.pages.register(page_id, *, title, component, icon="layout-dashboard",`
+`description="", order=0)`：
+
+- `page_id`：字母开头，后续只允许字母、数字、下划线或连字符，最多 64 字符。
+- `component`：模块联邦暴露名称，例如 `./Overview` 或 `./pages/Records`；不是网页地址。
+- `icon`：平台小图标名称；不接受 emoji、SVG 代码或图片网址。
+- `order`：`-1000..1000` 的整数，越小越靠前；同序页面按插件名称和页面 ID 排序。
+- 每个插件实例只允许一个独立入口，系统最多 512 个；重复注册同一 ID 会更新声明。
+  更换入口 ID 时更新插件后重载，不在同次初始化中注册第二个入口；业务子页通过组件
+  内部路由组织。
+- 只有启用成功、授权允许且上下文仍有效的插件页面才会展示；停用、重载、卸载会清理页面。
+- 账号模式只由主上下文声明页面，避免重复；命名分身拥有独立命名空间，可以分别展示页面。
+- 注册页面不会自动启动插件、安装依赖或运行前端构建；需随插件发布完整产物。
+
+管理员可使用 `GET /api/plugin-pages` 取得 `{pages: [...]}`，或使用
+`GET /api/plugin-pages/{plugin_id}/{page_id}` 取得 `{page: {...}}`。元数据包括
+`plugin_id`（运行实例 ID）、`source_plugin_id`、`page_id`、`title`、`component`、
+`description`、`icon`、`order` 与 `frontend_revision`。所有接口均需管理员登录。
+
+独立页和仪表盘卡片是两个独立能力，可以同时使用。`ctx.dashboard.register(...)`
+继续用于仪表盘的只读数据卡片，接口、数据格式和用户拖拽布局不变；不要为了添加功能页
+而移除已有卡片。仪表盘完整示例见下文“仪表盘卡片”。
+
 ## Python 依赖声明与安装
 
 第三方 Python 包统一写在入口文件的 `__plugin__["requirements"]` 字符串列表中；无依赖时省略或填写 `[]`。仅放置 `requirements.txt`、`pyproject.toml` 或在市场清单中填写依赖，不会让系统自动安装。
