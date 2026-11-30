@@ -41,6 +41,8 @@ https://github.com/user-attachments/assets/0d3c855a-1549-472e-ba4e-a4c6edf9e5af
 
 已有安装保留原来的完整 `data` 和部署配置，更新镜像即可继续使用原授权，不需要额外修改 Compose 或新增主机标识挂载；系统会自动完成联网验证。长期授权权益不变，已有的额外挂载和覆盖文件继续保留。更新前请先备份，并阅读[授权升级说明](docs/授权升级.md)；不要删除授权数据或直接退回旧客户端、旧授权服务。
 
+与新版授权服务配合时，运行中约每 1 小时更新能力凭证、每 2 小时续期主租约；启动、恢复验证和手动操作会另外联网。授权成功与恢复结果可在平台日志查看。服务暂未升级时保持原有验证频率，不影响已有授权继续使用。
+
 Docker 镜像为 `awdress/awbothub`。使用 `awdress/awbothub:latest` 跟随更新；需要固定版本时，从[发行版](https://github.com/AWdress/AWBotHub/releases)选择所需版本，把 `latest` 换成对应的镜像标签。Docker 会在 Linux x86_64（`amd64`）和 ARM64（`arm64`）中自动选择，无需更换镜像名。64 位 ARM 服务器、NAS 和树莓派可使用；不支持 32 位 ARM 系统。插件的第三方依赖仍需支持对应架构。
 
 镜像已包含 CloakBrowser 组件 **0.5.12** 和对应架构的浏览器内核，首次使用不需要另外安装组件、下载内核或填写 CloakBrowser Key。AMD64 包含 Stable **156.0.8078.47.1** 与 Preview **156.0.8078.47.3**，ARM64 包含 Stable **155.0.8059.39.2** 与 Preview **156.0.8078.47.1**。组件和内核随系统镜像更新；数据目录中已有的缓存会保留，不会因更新镜像自动清空。使用说明见 [Cookie 与浏览器](docs/guide/Cookies-and-Browser.md)。
