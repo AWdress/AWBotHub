@@ -8,6 +8,8 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
+v2.0.4.1 改进插件图标显示、网页加载与 Telegram 消息响应，详见[更新日志](CHANGELOG.md#v2041)。
+
 ## 系统宣传片
 
 78 秒了解 AWBotHub 的主要功能与界面。
