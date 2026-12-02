@@ -111,6 +111,7 @@ V2 默认使用 `config_schema` 自动生成配置界面。需要自定义 Vue �
 - `Config` 接收 `pluginId` 与 `host` props；通过 `host.getConfig`、`host.saveConfig` 读写配置，通过 `host.callApi` 调用插件 API
 - `host.getConfig()` 对敏感字段只返回 `********`；需要在管理员配置页显示某个已声明的敏感字段时，使用 `await host.revealSecret(field)` 按字段读取真实值
 - `host.ui.CronInput` 是系统统一 Cron 编辑器；`host.ui.cron.isValid(value)` 与 `host.ui.cron.describe(value)` 可用于自定义校验和说明
+- `host.ui` 还提供表单、分页表格、状态提示与弹窗；`host.confirm()` 和 `host.dialog` 提供当前插件界面所属的确认及对话框服务。用法见[插件界面工具箱](PLUGIN_UI_SDK.md)
 - 宿主会按插件 ID 动态注册远程模块，并在每次打开配置时刷新入口缓存
 
 该接口是 V2 的正式插件扩展点，不依赖或修改 V1 前端；插件仍可选择使用 `config_schema`。
@@ -191,7 +192,7 @@ federation({
 
 组件接收 `pluginId` 与 `host` props，沿用配置组件的 `host.getConfig()`、
 `host.saveConfig(values)`、`host.callApi(path, options)`、`host.revealSecret(field)`、
-`host.toast` 和 `host.ui` 能力。敏感字段的掩码与按字段读取规则不变。
+`host.toast`、`host.ui`、`host.confirm()` 和 `host.dialog` 能力。配置页与独立页共用[插件界面工具箱](PLUGIN_UI_SDK.md)，敏感字段的掩码与按字段读取规则不变。
 插件 API 使用当前页面所属实例的命名空间，不要自行拼接原始插件 ID 请求其他实例。
 
 插件可通过 `host.route.path` 和 `host.route.query` 读取当前入口内的路由，它们是只读

@@ -62,6 +62,8 @@ Cron 字段显式声明 `type: "string", format: "cron"`，由系统统一显示
 
 Vue 插件暴露 `./Config`，随插件发布构建好的 `frontend/dist/remoteEntry.js`。通过宿主注入的 `host.getConfig`、`host.saveConfig`、`host.callApi` 访问能力；系统启用插件时不运行 npm 构建。
 
+配置页和独立功能页可通过 `host.ui`、`host.confirm()` 与 `host.dialog` 使用统一界面组件，见[插件界面工具箱](PLUGIN_UI_SDK.md)。
+
 ### 存储与 SQL
 
 `ctx.storage.get/set/delete/items` 是正式异步接口，必须 `await`；`ctx.kv` 是同一对象的兼容别名，不是同步接口。

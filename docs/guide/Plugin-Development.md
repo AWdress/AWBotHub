@@ -134,7 +134,10 @@ async def teardown(ctx):
 - `host.getConfig()`、`host.saveConfig()`：读写配置。
 - `host.revealSecret(field)`：管理员主动查看某个已声明的敏感字段；不要在页面初始化时批量读取真实值。
 - `host.callApi()`：调用当前插件的管理员内部接口。
-- `host.ui.CronInput`：使用系统统一 Cron 编辑器。
+- `host.ui`：使用系统统一的表单、Cron 编辑器、分页表格、空白/加载/错误状态和弹窗。
+- `host.confirm()`、`host.dialog`：打开当前插件界面所属的确认框或自定义对话框，不必另写一套弹窗行为。
+
+这些能力在 Vue 配置页与独立功能页都可使用，示例见[插件界面工具箱](../PLUGIN_UI_SDK.md)。
 
 内部接口用 `ctx.on_api()` 注册，只对管理员配置操作开放；不要为配置页随意注册公开 Webhook。Vue 的前端依赖由作者构建，系统启用插件时不会帮你运行 `npm install` 或编译前端。
 
