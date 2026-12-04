@@ -226,7 +226,7 @@ docker logs --tail 100 AWBotHub
 
 1. 先确认系统版本、服务器架构和完整错误日志。
 2. 到“系统设置 → 运行环境 → 浏览器仿真”查看 CloakBrowser 状态。
-3. 核对组件应为 0.5.12，内核与容器架构对应；具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+3. 核对组件应为 0.7.3，内核与容器架构对应；具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
 4. 提供插件名称、版本和脱敏日志，检查插件自己的依赖或环境设置。
 
 不要在运行中的容器里随手 `pip install` 覆盖镜像内组件。组件与内核通过系统镜像一起更新，不使用浏览器在线更新入口单独升级。
@@ -239,11 +239,11 @@ docker logs --tail 100 AWBotHub
 - 浏览器内核：系统镜像已包含当前架构的内核；插件固定其他版本或通道时应另行核对。
 - GeoIP 等资源：功能所需的额外数据库。
 
-这些不是同一种资源。使用系统自带 CloakBrowser 不需要首次另外下载组件或内核，也不需要填写 CloakBrowser Key；插件仍要求下载时，先检查它是否使用自己的环境。AMD64 和 ARM64 都提供 Stable、Preview，但对应版本不同，不能混用另一架构的内核或版本号。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+这些不是同一种资源。使用系统自带 CloakBrowser 不需要首次另外下载组件或内核，也不需要填写 CloakBrowser Key；插件仍要求下载时，先检查它是否使用自己的环境。Linux AMD64 和 ARM64 都提供 Stable、Preview，版本号相同也不能混用不同架构的内核文件；Windows x64 原生包仅有 Stable。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
 
 若每次重建容器都重新下载，先核对 `data` 挂载和缓存路径；不要只持久化一个 `config.json` 而漏掉其余目录。
 
-### 组件是 `0.5.12`，插件却说浏览器是 `155…` 或 `156…`
+### 组件是 `0.7.3`，插件却说浏览器是 `158…`
 
 一个是 Python 组件版本，一个是内核版本，本来就不能相互比较。核对版本时，同时查看架构和 Stable / Preview 通道。
 

@@ -236,7 +236,7 @@ docker compose ps
 ### 镜像里已包含什么
 
 - 系统网页、Python 运行环境、浏览器所需系统库和 Xvfb 已包含在镜像中，不用在容器里再安装整套系统。
-- 浏览器服务统一使用 CloakBrowser，已包含组件 0.5.12 和当前架构内核，不需要首次另外安装组件、下载内核或填写 CloakBrowser Key。AMD64 支持 Stable 156.0.8078.47.1、Preview 156.0.8078.47.3，ARM64 支持 Stable 155.0.8059.39.2、Preview 156.0.8078.47.1；组件和内核随镜像更新，见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+- 浏览器服务统一使用 CloakBrowser，已包含组件 0.7.3 和当前架构内核，不需要首次另外安装组件、下载内核或填写 CloakBrowser Key。Linux AMD64 与 ARM64 均支持 Stable 158.0.8127.36.1、Preview 158.0.8127.36.2；组件和内核随镜像更新，见 [Cookie 与浏览器](Cookies-and-Browser.md)。
 - 小姐姐视频、举牌、P站图片、Webhook 通知桥和插件开发探针可在插件市场按需安装，不需要授权；其他插件需要先完成[系统授权](系统授权.md)。
 - 插件业务依赖按插件要求安装。镜像支持 ARM64，不代表某个插件指定的全部依赖都有 ARM64 版本。
 - 系统助手可按权限检查已安装插件的源码、日志和公开配置。

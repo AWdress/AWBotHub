@@ -832,11 +832,11 @@ generated = await ctx.ai.generate_image("一张蓝绿色的极简海报")
 更新系统浏览器，也不应读取、保存或传入 CloakBrowser Key。
 
 直接调用 CloakBrowser `launch*` 接口时，插件仍须声明 `cloakbrowser` 依赖，版本范围必须包含
-镜像内置的 `0.5.12`；需要 GeoIP 时声明 `cloakbrowser[geoip]`。系统复用兼容的内置组件与依赖，
+镜像内置的 `0.7.3`；需要 GeoIP 时声明 `cloakbrowser[geoip]`。系统复用兼容的内置组件与依赖，
 不会另装一套浏览器。组件和内核随系统镜像更新，不通过 SDK 单独在线升级。
 
-AMD64 和 ARM64 均包含 Stable、Preview。AMD64 对应 `156.0.8078.47.1`、`156.0.8078.47.3`，
-ARM64 对应 `155.0.8059.39.2`、`156.0.8078.47.1`。`release_channel` 只能选择当前架构已包含的
+Linux AMD64 和 ARM64 均包含 Stable `158.0.8127.36.1`、Preview `158.0.8127.36.2`；
+Windows x64 原生运行包仅提供 Stable `158.0.8127.36.1`。`release_channel` 只能选择当前平台已包含的
 通道，`browser_version` 也只能指定已包含的版本；不兼容的请求会报错，不会下载替代版本。
 不要传入 `license_key` 或设置自定义浏览器路径。各架构的版本见
 [Cookie 与浏览器](guide/Cookies-and-Browser.md)。GeoIP 数据库及插件自己的其他

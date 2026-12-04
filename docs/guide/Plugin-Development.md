@@ -194,9 +194,9 @@ ctx.schedule_cron("daily", daily, hour=9, minute=0)
 
 ### CloakBrowser 依赖与资源释放
 
-系统镜像已包含 CloakBrowser 组件和配套内核，插件优先使用 `ctx.browser`。直接调用 CloakBrowser `launch*` 接口的插件仍须在元数据中声明 `cloakbrowser` 依赖，版本范围应包含镜像内置的 `0.5.12`；需要 GeoIP 功能时声明 `cloakbrowser[geoip]`。系统会复用兼容的内置组件与依赖，不另装一套浏览器。
+系统镜像已包含 CloakBrowser 组件和配套内核，插件优先使用 `ctx.browser`。直接调用 CloakBrowser `launch*` 接口的插件仍须在元数据中声明 `cloakbrowser` 依赖，版本范围应包含镜像内置的 `0.7.3`；需要 GeoIP 功能时声明 `cloakbrowser[geoip]`。系统会复用兼容的内置组件与依赖，不另装一套浏览器。
 
-AMD64 与 ARM64 镜像均包含 Stable、Preview 两个通道。AMD64 对应 `156.0.8078.47.1`、`156.0.8078.47.3`，ARM64 对应 `155.0.8059.39.2`、`156.0.8078.47.1`。直接调用 SDK 时可通过 `release_channel` 选择通道；指定 `browser_version` 时也必须是当前架构已包含的版本。请求不存在的通道或版本会报错，不会临时下载替代内核。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+Linux AMD64 与 ARM64 镜像均包含 Stable `158.0.8127.36.1`、Preview `158.0.8127.36.2` 两个通道；Windows x64 原生运行包仅提供 Stable `158.0.8127.36.1`。直接调用 SDK 时可通过 `release_channel` 选择通道；指定 `browser_version` 时也必须是当前平台已包含的版本。请求不存在的通道或版本会报错，不会临时下载替代内核。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
 
 不需要填写 CloakBrowser Key，也不要传入 `license_key`、设置自定义浏览器路径或在插件中运行安装、更新命令。组件与内核随系统镜像更新。GeoIP 数据库及插件自己的其他资源，仍可能需要按实际功能准备。
 
