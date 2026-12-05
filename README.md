@@ -8,7 +8,7 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
-v2.0.4.3 更新 CloakBrowser 组件与浏览器内核，Linux 两个架构同步提供 Stable、Preview，Windows x64 原生运行包提供 Stable，详见[更新日志](CHANGELOG.md#v2043)。
+v2.0.4.4 改进 Telegram 插件命令调度与延迟排查，插件作者可按需优化命令首次反馈，详见[更新日志](CHANGELOG.md#v2044)。
 
 ## 系统宣传片
 

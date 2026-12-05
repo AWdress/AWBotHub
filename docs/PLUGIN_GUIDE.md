@@ -316,9 +316,9 @@ async def setup(ctx):
 
 注册器：
 
-- `ctx.on_message(pattern=None, chats=None, incoming=True, outgoing=False, interactive=False)`
-- `ctx.on_edited_message(pattern=None, chats=None, interactive=False)`
-- `ctx.on_callback(pattern=None, interactive=False)`
+- `ctx.on_message(pattern=None, chats=None, incoming=True, outgoing=False, interactive=False, priority=0)`
+- `ctx.on_edited_message(pattern=None, chats=None, interactive=False, priority=0)`
+- `ctx.on_callback(pattern=None, interactive=False, priority=0)`
 
 对按钮、小游戏和其他延迟敏感的短回调，可以显式传入 `interactive=True`：
 
@@ -333,6 +333,21 @@ Interactive Fast Path 保留关闭检查、运行任务追踪、插件归属、�
 长任务、需要资源治理或完整执行事件记录的处理器继续使用默认路径。交互状态应放在
 `ctx.sessions` 中并由插件按真实 session key 加锁，不要在每次交互中读写 SQLite Storage。
 
+对于 `.ai` 等需要先反馈再执行长任务的命令，可为精确匹配的短入口同时指定
+`interactive=True, priority=100`。`priority` 必须是整数，数值越大越先执行；默认 `0`
+保持原注册顺序，同优先级仍按注册顺序执行。它只调整当前账号客户端的 handler 顺序，
+不把同一条 update 的处理器并行化，`StopPropagation` 仍会阻止后续 handler。
+注册及移除使用快照：已开始的分发继续使用原列表，新顺序从下一次分发生效；
+停用上下文仍由关闭检查阻止插件业务继续进入。
+优先级不会绕过 Telethon conversation、事件解析、筛选或授权检查；不要给全消息监听器
+统一提级，也不要为了响应速度直接删除授权、限流和业务权限判断。
+
+长任务应在首个状态编辑成功后，通过 `ctx.create_task(ctx.execute(...))` 进入受控后台执行，
+让短入口及时返回；后台模型、下载和浏览器工作继续保留并发、超时、取消与停用清理。
+具体改法和可交给 AI 的修改要求见 [命令响应优化](PLUGIN_COMMAND_LATENCY.md)。
+非系统管理的自定义 Telegram 客户端不保证支持非零 `priority`，不支持时明确拒绝注册，
+不会悄悄降级成无优先级。
+
 系统交互性能分析默认关闭。排查真实延迟时可在启动系统前设置：
 
 ```text
@@ -340,11 +355,22 @@ AWBOTHUB_INTERACTIVE_PROFILE=1
 AWBOTHUB_INTERACTIVE_PROFILE_SLOW_MS=100
 ```
 
-启用后，interactive wrapper 自动测量 dispatch 和 callback 总时长；通过 `ctx.sessions` 获取的
-Session lock 会记录等待及持锁时间，`ctx.delivery.send/edit` 会记录每次 Telethon RPC await。
-超过阈值时系统只输出脱敏摘要，最近 200 条内存记录可由 `ctx.interactive_profile.recent()`
-在本地诊断中读取，不写入磁盘。直接调用 `event.answer/reply/edit` 或原生 client 方法不会被
-自动拦截；系统不 monkey patch Telethon。
+启用后，普通及 interactive wrapper 都会测量本地授权检查、准入等待和 callback 总时长；
+系统管理客户端还会测量开始分发至 wrapper 的耗时。通过 `ctx.sessions` 获取的 Session
+lock 会记录等待及持锁时间，`ctx.delivery.send/edit` 会记录 Delivery await，系统管理客户端的
+原生 `_call` 计时则覆盖直接 `event.answer/reply/edit` 及 client 方法的实际请求等待。
+原生请求等待包括实体解析、Telegram 重试及 FloodWait，并非纯网络往返时间。
+两层计时分别保留，汇总优先使用原生层，不把同一次请求的内外层时间重复相加。
+
+`first_rpc_*` 指首次任意请求（可能只是读取原消息）；`first_feedback_*` 只识别受控列表中的
+发送、编辑及按钮应答 API 尝试，不把读取和下载误当成已经给用户反馈；失败与取消会
+标记 `first_feedback_failed`。即使请求成功返回，也不能证明用户客户端已经渲染。缺测
+字段保留 `None`。
+旧 `dispatch_ms` 字段继续表示 wrapper 至 callback（包含准入）的时间，不是网络延迟。
+超过阈值时系统只输出脱敏摘要，不记录消息内容、账号名、凭证或原始 session key。
+最近 200 条内存记录可由 `ctx.interactive_profile.recent()` 在本地诊断中读取，单条 span 数量
+也有上限；不额外生成诊断文件，慢事件摘要仍由系统日志按原有设置处理。
+默认关闭时不读取请求内容、不做请求计时或慢事件日志，也不改动全局 Telethon 类。
 
 真实网络调用应在本地单独测量，记录耗时分布和 FloodWait 次数；测试脚本、账号数据和
 结果不提交。可比较当前代理、直连和其他节点，测试时不要更改已保存的系统设置，输出
