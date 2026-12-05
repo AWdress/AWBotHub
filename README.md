@@ -55,16 +55,16 @@ Docker 镜像为 `awdress/awbothub`。使用 `awdress/awbothub:latest` 跟随更
 curl -fsSL https://raw.githubusercontent.com/AWdress/AWBotHub/main/install.sh | sudo bash
 ```
 
-运行后会询问安装位置、网络模式和端口。默认使用 Docker bridge 模式，宿主访问端口和容器内系统监听端口都可以单独设置；选择 `host` 模式时不做端口映射，系统会直接监听你设置的端口。直接按回车会使用默认目录 `/opt/AWBotNest`、bridge 模式和端口 `18001`。脚本会自动检查并安装 Docker、按 Docker 服务器架构拉取对应镜像、创建持久化目录并启动 AWBotHub，ARM64 与 x86_64 使用同一条安装命令。
+运行后会询问安装位置、网络模式和端口。默认使用 Docker bridge 模式，宿主访问端口和容器内系统监听端口都可以单独设置；选择 `host` 模式时不做端口映射，系统会直接监听你设置的端口。直接按回车会使用默认目录 `/opt/AWBotHub`、bridge 模式和端口 `18001`。脚本会自动检查并安装 Docker、按 Docker 服务器架构拉取对应镜像、创建持久化目录并启动 AWBotHub，ARM64 与 x86_64 使用同一条安装命令。
 
 也可以用环境变量跳过交互，例如：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AWdress/AWBotHub/main/install.sh | \
-  sudo -E env AWBOTNEST_MODE=host AWBOTNEST_PLATFORM_PORT=19001 bash
+  sudo -E env AWBOTHUB_MODE=host AWBOTHUB_PLATFORM_PORT=19001 bash
 ```
 
-bridge 模式可同时设置 `AWBOTNEST_PORT`（宿主映射端口）和 `AWBOTNEST_PLATFORM_PORT`（容器内系统端口）。host 模式只使用 `AWBOTNEST_PLATFORM_PORT`。
+bridge 模式可同时设置 `AWBOTHUB_PORT`（宿主映射端口）和 `AWBOTHUB_PLATFORM_PORT`（容器内系统端口）。host 模式只使用 `AWBOTHUB_PLATFORM_PORT`。
 
 运行数据会保存在你选择的安装目录中。以后重新执行同一条命令并选择原来的目录，即可拉取最新镜像并更新容器，已有数据不会丢失。
 
@@ -116,7 +116,7 @@ bridge 模式可同时设置 `AWBOTNEST_PORT`（宿主映射端口）和 `AWBOTN
 2. 备份 `data/config.json`，打开原文件，将 `admin_salt`、`admin_password_hash`、`admin_token` 三项的值都改成 `""`（空字符串），其他内容不要动。
 3. 启动系统，刷新页面重新设置管理员账号，完成后再恢复公网访问。
 
-**不要删除整个配置文件。** 这样重置会保留插件和数据。若手动设置过 `AWBOTNEST_ADMIN_TOKEN` 环境变量，还需移除该变量并重建容器。
+**不要删除整个配置文件。** 这样重置会保留插件和数据。若手动设置过管理员令牌环境变量，还需从原部署配置中移除实际设置的变量（当前为 `AWBOTHUB_ADMIN_TOKEN`），再重建容器。
 
 **装了插件但没反应？** 插件下载后默认是关闭的，要去「我的插件」点击灰色状态圆点启用；变绿后，再看日志确认是否正常运行。
 

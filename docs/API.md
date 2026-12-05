@@ -260,7 +260,7 @@ import os
 import requests
 
 base = "http://127.0.0.1:18001/api/v1"
-headers = {"X-API-Key": os.environ["AWBOTNEST_API_KEY"]}
+headers = {"X-API-Key": os.environ["AWBOTHUB_API_KEY"]}
 
 response = requests.get(f"{base}/plugins", headers=headers, timeout=10)
 response.raise_for_status()
@@ -270,11 +270,11 @@ print(response.json())
 ## cURL 示例
 
 ```bash
-curl -H "X-API-Key: $AWBOTNEST_API_KEY" \
+curl -H "X-API-Key: $AWBOTHUB_API_KEY" \
   http://127.0.0.1:18001/api/v1/status
 
 curl -X POST \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"chat_id":-1001234567890,"text":"Hello","sender":"bot"}' \
   http://127.0.0.1:18001/api/v1/messages/send

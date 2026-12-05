@@ -1,5 +1,5 @@
 services:
-  awbotnest:
+  awbothub:
     image: awdress/awbothub:latest
     container_name: AWBotHub
     restart: always

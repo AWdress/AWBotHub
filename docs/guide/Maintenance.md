@@ -1,6 +1,6 @@
 # 更新、备份与日常维护
 
-Docker 命令默认：安装目录 `/opt/AWBotNest`、服务名 `awbotnest`、容器名 `AWBotHub`。如果你安装时改过，请换成自己的值。
+Docker 命令默认：安装目录 `/opt/AWBotHub`、服务名 `awbothub`、容器名 `AWBotHub`。如果你安装时改过，请换成自己的值。
 
 ## 1. 先记住三个目录
 
@@ -29,7 +29,7 @@ Docker 命令默认：安装目录 `/opt/AWBotNest`、服务名 `awbotnest`、�
 
 1. 进入“系统设置 → 维护”。
 2. 点击“下载配置包”。
-3. 等待浏览器下载 `AWBotNest-config-时间.zip`。
+3. 等待浏览器下载 `AWBotHub-config-时间.zip`。
 4. 将文件保存到只有你能访问的位置；不要上传公共网盘或 Git 仓库。
 
 浏览器没有出现下载时，检查下载列表与弹窗拦截，并查看系统日志中的“配置包下载”记录。
@@ -60,7 +60,7 @@ Docker 命令默认：安装目录 `/opt/AWBotNest`、服务名 `awbotnest`、�
 ### 第一步：核对部署目录和挂载
 
 ```bash
-cd /opt/AWBotNest
+cd /opt/AWBotHub
 pwd
 docker inspect AWBotHub --format '{{json .Mounts}}'
 ```
@@ -70,21 +70,21 @@ docker inspect AWBotHub --format '{{json .Mounts}}'
 ### 第二步：停止并打包
 
 ```bash
-docker compose stop awbotnest
-sudo tar -czf /opt/AWBotNest-full-backup-20261106.tar.gz \
+docker compose stop awbothub
+sudo tar -czf /opt/AWBotHub-full-backup-20261106.tar.gz \
   data sessions plugins docker-compose.yml
-sudo chmod 600 /opt/AWBotNest-full-backup-20261106.tar.gz
-docker compose start awbotnest
+sudo chmod 600 /opt/AWBotHub-full-backup-20261106.tar.gz
+docker compose start awbothub
 ```
 
 把示例日期换成实际日期，并使用一个不存在的新文件名，避免覆盖旧备份。若 `tar` 报错，先查原因；不要把不完整的压缩包当成有效备份。打包完成后把备份复制到另一台设备保存。
 
-如果有 `docker-compose.awbotnest-runtime.yml`、自行使用的 Compose override、`.env` 或额外挂载目录，也应一并备份。`chmod 600` 只限制本机读取权限，不会给压缩包加密。
+如果有运行模式覆盖文件（当前默认名称为 `docker-compose.awbothub-runtime.yml`）、自行使用的 Compose override、`.env` 或额外挂载目录，也应一并备份；文件名以原部署配置为准。`chmod 600` 只限制本机读取权限，不会给压缩包加密。
 
 ### 恢复到新目录或新服务器
 
 1. 在新服务器准备 Docker，暂时不要启动系统。
-2. 创建一个空的恢复目录，例如 `/opt/AWBotNest-restored`。
+2. 创建一个空的恢复目录，例如 `/opt/AWBotHub-restored`。
 3. 先用 `tar -tzf 备份文件路径` 查看压缩包内容，确认是自己备份的相对路径。
 4. 将可信备份解压到新目录，而不是直接覆盖一个仍在运行的实例。
 5. 核对 Compose 的挂载、端口、网络模式与镜像标签。
@@ -94,11 +94,11 @@ docker compose start awbotnest
 一个解压示例：
 
 ```bash
-sudo mkdir -p /opt/AWBotNest-restored
-sudo tar -xzf /opt/AWBotNest-full-backup-20261106.tar.gz -C /opt/AWBotNest-restored
-cd /opt/AWBotNest-restored
+sudo mkdir -p /opt/AWBotHub-restored
+sudo tar -xzf /opt/AWBotHub-full-backup-20261106.tar.gz -C /opt/AWBotHub-restored
+cd /opt/AWBotHub-restored
 docker compose config -q
-docker compose up -d awbotnest
+docker compose up -d awbothub
 ```
 
 示例适用于新服务器，或已经确认没有同名容器、端口冲突的环境。**仅停止旧容器不会释放 `AWBotHub` 这个容器名称。** 同机恢复时，应先停用旧实例，再为恢复目录中的 Compose 设置不同的 `container_name`，并核对端口；如果要沿用旧名称，则先在完整备份后妥善处理旧容器。不要只复制目录就直接启动，更不要让新旧实例同时运行同一套账号会话。
@@ -131,23 +131,23 @@ Pro 授权关联当前安装。换服务器前先停止旧实例，并按[系统
 在原安装目录执行：
 
 ```bash
-cd /opt/AWBotNest
+cd /opt/AWBotHub
 docker compose config -q
-docker compose pull awbotnest
-docker compose up -d awbotnest
+docker compose pull awbothub
+docker compose up -d awbothub
 docker compose ps
-docker compose logs --tail 100 awbotnest
+docker compose logs --tail 100 awbothub
 ```
 
 网页“立即重启”只会重新加载系统，不能代替 `pull` 下载新镜像。
 
 ### 注意一键脚本的覆盖文件
 
-如果安装时提示生成了 `docker-compose.awbotnest-runtime.yml`，后续要把它和基础配置一起使用，例如更新时：
+如果安装时提示生成了运行模式覆盖文件，后续要把它和基础配置一起使用。实际文件名以安装输出和原部署配置为准，已有覆盖文件不要改名或丢弃。下面以当前默认名称 `docker-compose.awbothub-runtime.yml` 为例：
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.awbotnest-runtime.yml pull awbotnest
-docker compose -f docker-compose.yml -f docker-compose.awbotnest-runtime.yml up -d awbotnest
+docker compose -f docker-compose.yml -f docker-compose.awbothub-runtime.yml pull awbothub
+docker compose -f docker-compose.yml -f docker-compose.awbothub-runtime.yml up -d awbothub
 ```
 
 同理，`ps`、`stop`、`start` 等命令也应带相同的 `-f` 文件列表。Docker 不会因为这个文件放在目录里，就自动识别它作为默认 override。
@@ -178,10 +178,10 @@ image: awdress/awbothub:latest
 以下命令不会主动删除持久化数据：
 
 ```bash
-cd /opt/AWBotNest
-docker compose stop awbotnest
-docker compose start awbotnest
-docker compose restart awbotnest
+cd /opt/AWBotHub
+docker compose stop awbothub
+docker compose start awbothub
+docker compose restart awbothub
 ```
 
 三条命令分别用于停止、启动、重启，不是让你每次都连续执行。

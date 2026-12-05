@@ -53,7 +53,7 @@ docker logs --tail 100 AWBotHub
 - 是否错误使用了安装脚本显示的内网 IP。
 - 端口是否已被其他程序占用。
 - 是否仅改了网页监听端口，却没有同步处理 Compose 映射、环境变量和健康检查。
-- 是否遗漏一键安装器生成的 `docker-compose.awbotnest-runtime.yml`，导致手动启动使用了不同配置。
+- 是否遗漏一键安装器生成的运行模式覆盖文件（当前默认名称为 `docker-compose.awbothub-runtime.yml`），导致手动启动使用了不同配置；文件名以原部署配置为准。
 
 不要为了排错直接关闭全部防火墙。
 
@@ -105,7 +105,7 @@ docker logs --tail 100 AWBotHub
 6. 打开自己的网页，应出现“首次使用 · 设置管理员账号”，立即设置新用户名和强密码。
 7. 确认登录正常后，再恢复原有的网络访问规则。
 
-**只有手工设置过 `AWBOTNEST_ADMIN_TOKEN` 才需要额外处理：** 从 Compose、Portainer 或进程管理器中移除这个环境变量，按原来的部署方式重新创建容器或重启进程，再完成上面的网页初始化。Docker 单纯 `stop/start` 不会移除容器已经保存的环境变量；Compose 修改后用 `docker compose up -d --force-recreate awbotnest`，不要删除数据目录。不曾设置此变量就不用操作它，也不用自己生成新的 `admin_token`，系统会自动生成。
+**只有手工设置过管理员令牌环境变量才需要额外处理：** 从 Compose、Portainer 或进程管理器中移除实际设置的变量（当前为 `AWBOTHUB_ADMIN_TOKEN`），按原来的部署方式重新创建容器或重启进程，再完成上面的网页初始化。Docker 单纯 `stop/start` 不会移除容器已经保存的环境变量；Compose 修改后用 `docker compose up -d --force-recreate awbothub`，不要删除数据目录。不曾设置此变量就不用操作它，也不用自己生成新的 `admin_token`，系统会自动生成。
 
 如果启动提示 JSON 解析错误，停止系统，恢复刚才备份的原文件，再检查编辑操作。没有服务器文件管理权限时，请联系实际部署管理员；不要把配置文件发给陌生人代改。
 

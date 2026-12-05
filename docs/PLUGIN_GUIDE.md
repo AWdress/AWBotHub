@@ -336,8 +336,8 @@ Interactive Fast Path 保留关闭检查、运行任务追踪、插件归属、�
 系统交互性能分析默认关闭。排查真实延迟时可在启动系统前设置：
 
 ```text
-AWBOTNEST_INTERACTIVE_PROFILE=1
-AWBOTNEST_INTERACTIVE_PROFILE_SLOW_MS=100
+AWBOTHUB_INTERACTIVE_PROFILE=1
+AWBOTHUB_INTERACTIVE_PROFILE_SLOW_MS=100
 ```
 
 启用后，interactive wrapper 自动测量 dispatch 和 callback 总时长；通过 `ctx.sessions` 获取的

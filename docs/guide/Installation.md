@@ -57,7 +57,7 @@ curl -fsSL https://raw.githubusercontent.com/AWdress/AWBotHub/main/install.sh | 
 
 | 提问 | 默认值 | 该怎么选 |
 | --- | --- | --- |
-| 安装位置 | `/opt/AWBotNest` | 新手用默认值即可；记住这个目录，后续更新和备份要用 |
+| 安装位置 | `/opt/AWBotHub` | 新手用默认值即可；记住这个目录，后续更新和备份要用 |
 | 网络模式 | `bridge` | 没有特殊需求用 `bridge` |
 | 访问端口 | `18001` | 仅 bridge 模式询问；这是浏览器访问的端口 |
 | 系统监听端口 | `18001` | bridge 模式一般保持默认；host 模式填写要在宿主机使用的端口 |
@@ -75,7 +75,7 @@ AWBotHub 已启动。
 镜像架构：linux/amd64
 网络模式：bridge
 访问地址：http://服务器IP:18001
-安装目录：/opt/AWBotNest
+安装目录：/opt/AWBotHub
 ```
 
 架构也可能显示 `linux/arm64`，这是正常的。
@@ -124,17 +124,17 @@ host 模式，监听 `19001`：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AWdress/AWBotHub/main/install.sh | \
-  sudo env AWBOTNEST_MODE=host AWBOTNEST_PLATFORM_PORT=19001 bash
+  sudo env AWBOTHUB_MODE=host AWBOTHUB_PLATFORM_PORT=19001 bash
 ```
 
 bridge 模式，浏览器访问 `19001`，容器内仍监听 `18001`：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AWdress/AWBotHub/main/install.sh | \
-  sudo env AWBOTNEST_MODE=bridge AWBOTNEST_PORT=19001 AWBOTNEST_PLATFORM_PORT=18001 bash
+  sudo env AWBOTHUB_MODE=bridge AWBOTHUB_PORT=19001 AWBOTHUB_PLATFORM_PORT=18001 bash
 ```
 
-这些变量是安装脚本参数，不是在网页里填写的项目。`AWBOTNEST_DIR` 可指定安装目录，`AWBOTNEST_IMAGE` 可指定镜像标签。已有安装再次运行时，要使用原目录和原网络、端口设置，不要随手一路回车改掉原来的部署方式。
+这些变量是安装脚本参数，不是在网页里填写的项目。`AWBOTHUB_DIR` 可指定安装目录，`AWBOTHUB_IMAGE` 可指定镜像标签，`AWBOTHUB_SERVICE` 可指定实际 Compose 服务名。已有安装再次运行时，要使用原目录和原网络、端口设置，不要随手一路回车改掉原来的部署方式。
 
 如果你维护过自定义 Compose 配置，一键安装会生成单独的覆盖文件，替换系统服务的端口和网络模式，保留其他服务及顶层网络。这种情况下需要 Docker Compose **2.24.4 或更新版本**；版本过旧或无法识别时，脚本会提示并停止，不会先改写已有覆盖文件。按提示升级 Compose 后再重试，原数据目录不要删除。
 
@@ -149,11 +149,11 @@ docker compose version
 
 ### 第一步：创建独立目录
 
-示例使用 `/opt/AWBotNest`。该目录已被其他部署使用时，请选择独立目录。
+示例使用 `/opt/AWBotHub`。该目录已被其他部署使用时，请选择独立目录。
 
 ```bash
-sudo mkdir -p /opt/AWBotNest/data /opt/AWBotNest/sessions /opt/AWBotNest/plugins
-cd /opt/AWBotNest
+sudo mkdir -p /opt/AWBotHub/data /opt/AWBotHub/sessions /opt/AWBotHub/plugins
+cd /opt/AWBotHub
 ```
 
 用宝塔、NAS 文件管理器或自己熟悉的编辑器，在此目录新建 `docker-compose.yml`，粘贴下面内容。YAML 的缩进用空格，不用 Tab。
@@ -162,7 +162,7 @@ cd /opt/AWBotNest
 
 ```yaml
 services:
-  awbotnest:
+  awbothub:
     image: awdress/awbothub:latest
     container_name: AWBotHub
     restart: always
@@ -182,14 +182,14 @@ services:
 
 ```yaml
 services:
-  awbotnest:
+  awbothub:
     image: awdress/awbothub:latest
     container_name: AWBotHub
     restart: always
     network_mode: host
     environment:
       TZ: Asia/Shanghai
-      AWBOTNEST_WEB_PORT: "19001"
+      AWBOTHUB_WEB_PORT: "19001"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19001/readyz', timeout=3)"]
       interval: 30s
@@ -216,12 +216,12 @@ services:
 
 ```bash
 docker compose config -q
-docker compose pull awbotnest
-docker compose up -d awbotnest
+docker compose pull awbothub
+docker compose up -d awbothub
 docker compose ps
 ```
 
-`config -q` 没有输出且正常结束，代表配置格式通过校验；`ps` 应看到 `awbotnest` 正在运行。然后打开对应 IP 和端口，进入 [首次使用](First-Run.md)。
+`config -q` 没有输出且正常结束，代表配置格式通过校验；`ps` 应看到 `awbothub` 正在运行。然后打开对应 IP 和端口，进入 [首次使用](First-Run.md)。
 
 ### 持久化目录不能省略
 

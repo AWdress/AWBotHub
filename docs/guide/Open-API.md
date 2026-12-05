@@ -83,12 +83,12 @@ https://你的域名/docs
 
 ```bash
 BASE_URL='http://127.0.0.1:18001'
-read -rsp '请输入开放 API Key: ' AWBOTNEST_API_KEY
+read -rsp '请输入开放 API Key: ' AWBOTHUB_API_KEY
 printf '\n'
-export AWBOTNEST_API_KEY
+export AWBOTHUB_API_KEY
 
 curl --fail-with-body --show-error \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   "$BASE_URL/api/v1/status"
 ```
 
@@ -115,7 +115,7 @@ curl --fail-with-body --show-error \
 
 ```bash
 curl --fail-with-body --show-error \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   "$BASE_URL/api/v1/logs?limit=50"
 ```
 
@@ -125,12 +125,12 @@ curl --fail-with-body --show-error \
 
 ```bash
 curl --fail-with-body --show-error \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   "$BASE_URL/api/v1/plugins"
 
 PLUGIN_ID='hello_demo'
 curl --fail-with-body --show-error \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   "$BASE_URL/api/v1/logs/plugins/$PLUGIN_ID?limit=50"
 ```
 
@@ -156,7 +156,7 @@ curl --fail-with-body --show-error \
 
 ```bash
 curl --fail-with-body --show-error \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   -F 'file=@hello_demo.py' \
   "$BASE_URL/api/v1/plugins/upload"
 ```
@@ -179,7 +179,7 @@ curl --fail-with-body --show-error \
 
 ```bash
 curl --fail-with-body --show-error -X POST \
-  -H "X-API-Key: $AWBOTNEST_API_KEY" \
+  -H "X-API-Key: $AWBOTHUB_API_KEY" \
   "$BASE_URL/api/v1/plugins/hello_demo/enable"
 ```
 
@@ -261,6 +261,6 @@ curl --fail-with-body --show-error -X POST \
 - 当前是共享 API Key，不提供按接口划分的细粒度权限；拿到 Key 的工具应被当作可信管理工具。
 - 不在 URL 查询参数里放 API Key，不在公开网页的 JavaScript 中放密钥。
 - 密钥泄露后立即重新生成并保存，再更新自己的工具。
-- Bash 调试结束后可执行 `unset AWBOTNEST_API_KEY`；不要把终端截图中的真实输出公开。
+- Bash 调试结束后可执行 `unset AWBOTHUB_API_KEY`；不要把终端截图中的真实输出公开。
 
 下一步：[插件开发入门](Plugin-Development.md) · [常见问题](Troubleshooting.md)
