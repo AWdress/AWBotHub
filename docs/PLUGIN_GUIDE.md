@@ -1,8 +1,22 @@
-# AWBotHub 插件开发指南
+# AWBotHub 插件开发规范
 
 AWBotHub 插件是可以独立安装、启用、停用和重载的功能单元。系统提供 Telegram、HTTP、Cookie、浏览器、AI、异步存储、Session、Telegram Delivery、通知、Webhook 和调度能力。
 
 AWBotHub 使用 Telethon，仅支持按 V2 规范开发的插件。
+
+本文是插件作者的统一完整入口：开发流程、Python SDK、Vue 界面工具箱、命令响应规范、独立页面、仪表盘和发布检查均在这里维护。原界面工具箱与命令优化专题只保留章节导航；Wiki 提供入门示例，不再另立一套规范。外部调用系统的 REST 接口见 [开放 API](API.md)，它与插件内的 `ctx` / `host` SDK 不同。
+
+示例按当前稳定版 v2.0.4.5 核对，插件 API 版本为 `2`；不要把插件 API 版本、插件自身版本和最低平台版本混为一谈。使用 Vue 工具箱至少需要 v2.0.4.2，使用 Telegram `priority` 参数至少需要 v2.0.4.4。用到新增能力时，在元数据中声明相应的 `min_platform_version`，不要通过导入系统内部文件兼容旧版本。
+
+## 目录
+
+- [快速开始](#快速开始) · [插件形态](#插件形态) · [元数据](#元数据)
+- [命名分身](#命名分身多实例) · [独立功能页](#独立功能页) · [依赖声明与安装](#python-依赖声明与安装)
+- [Telethon 事件](#telethon-事件) · [人形命令响应优化](#人形命令响应优化)
+- [配置表单](#配置表单) · [界面工具箱](#界面工具箱) · [系统助手](#系统助手调用动作与配置)
+- [企业微信](#企业微信统一消息回调) · [调度与后台任务](#调度与后台任务) · [受控执行](#受控执行)
+- [系统服务](#系统服务) · [仪表盘卡片](#仪表盘卡片) · [内部 API](#配置页内部-api) · [Webhook](#webhook)
+- [资源保护](#资源保护) · [插件市场发布](#发布到插件市场) · [发布前检查](#发布前检查)
 
 ## 快速开始
 
@@ -12,7 +26,7 @@ AWBotHub 使用 Telethon，仅支持按 V2 规范开发的插件。
 4. 启用插件，向对应 Bot 发送 `/hello`，应收到回复。
 5. 开发自己的功能时，修改名称、ID 和 `setup(ctx)` 中的事件或任务；保存文件后点击“重载”生效。
 
-不需要获取系统核心源码，也不需要复制仓库内部模板。企业微信、独立运行或用户账号插件应选择相应的作用域，后文分别说明。
+这是可直接上传的单文件示例。企业微信、独立运行或用户账号插件应选择相应的作用域，后文分别说明。
 
 ```python
 __plugin__ = {
@@ -66,6 +80,7 @@ __plugin__ = {
         "timeout_seconds": 120,
         "max_concurrency": 8,
         "max_background_tasks": 32,
+        "max_pending_tasks": 64,
         "failure_threshold": 5,
         "recovery_seconds": 60,
     },
@@ -111,10 +126,10 @@ V2 默认使用 `config_schema` 自动生成配置界面。需要自定义 Vue �
 - `Config` 接收 `pluginId` 与 `host` props；通过 `host.getConfig`、`host.saveConfig` 读写配置，通过 `host.callApi` 调用插件 API
 - `host.getConfig()` 对敏感字段只返回 `********`；需要在管理员配置页显示某个已声明的敏感字段时，使用 `await host.revealSecret(field)` 按字段读取真实值
 - `host.ui.CronInput` 是系统统一 Cron 编辑器；`host.ui.cron.isValid(value)` 与 `host.ui.cron.describe(value)` 可用于自定义校验和说明
-- `host.ui` 还提供表单、分页表格、状态提示与弹窗；`host.confirm()` 和 `host.dialog` 提供当前插件界面所属的确认及对话框服务。用法见[插件界面工具箱](PLUGIN_UI_SDK.md)
+- `host.ui` 还提供表单、分页表格、状态提示与弹窗；`host.confirm()` 和 `host.dialog` 提供当前插件界面所属的确认及对话框服务。用法见本文[界面工具箱](#界面工具箱)
 - 宿主会按插件 ID 动态注册远程模块，并在每次打开配置时刷新入口缓存
 
-该接口是 V2 的正式插件扩展点，不依赖或修改 V1 前端；插件仍可选择使用 `config_schema`。
+自定义界面是正式插件扩展点；不需要自定义界面时继续使用 `config_schema`。
 
 敏感字段支持递归声明：`list.fields`、`object.properties` 和 `array.items` 内的 `password`
 或 `secret: True` 字段也会脱敏。顶层 `secret: True` 列表整体返回 `********`，读取后保留数组类型。
@@ -192,7 +207,7 @@ federation({
 
 组件接收 `pluginId` 与 `host` props，沿用配置组件的 `host.getConfig()`、
 `host.saveConfig(values)`、`host.callApi(path, options)`、`host.revealSecret(field)`、
-`host.toast`、`host.ui`、`host.confirm()` 和 `host.dialog` 能力。配置页与独立页共用[插件界面工具箱](PLUGIN_UI_SDK.md)，敏感字段的掩码与按字段读取规则不变。
+`host.toast`、`host.ui`、`host.confirm()` 和 `host.dialog` 能力。配置页与独立页共用本文[界面工具箱](#界面工具箱)，敏感字段的掩码与按字段读取规则不变。
 插件 API 使用当前页面所属实例的命名空间，不要自行拼接原始插件 ID 请求其他实例。
 
 插件可通过 `host.route.path` 和 `host.route.query` 读取当前入口内的路由，它们是只读
@@ -344,7 +359,7 @@ Interactive Fast Path 保留关闭检查、运行任务追踪、插件归属、�
 
 长任务应在首个状态编辑成功后，通过 `ctx.create_task(ctx.execute(...))` 进入受控后台执行，
 让短入口及时返回；后台模型、下载和浏览器工作继续保留并发、超时、取消与停用清理。
-具体改法和可交给 AI 的修改要求见 [命令响应优化](PLUGIN_COMMAND_LATENCY.md)。
+具体改法和可交给 AI 的修改要求见下文[人形命令响应优化](#人形命令响应优化)。
 非系统管理的自定义 Telegram 客户端不保证支持非零 `priority`，不支持时明确拒绝注册，
 不会悄悄降级成无优先级。
 
@@ -375,6 +390,84 @@ lock 会记录等待及持锁时间，`ctx.delivery.send/edit` 会记录 Deliver
 真实网络调用应在本地单独测量，记录耗时分布和 FloodWait 次数；测试脚本、账号数据和
 结果不提交。可比较当前代理、直连和其他节点，测试时不要更改已保存的系统设置，输出
 中的代理凭据和账号标识必须脱敏。
+
+### 人形命令响应优化
+
+适用于 `.ai`、`.生图`、`.zf` 等人形命令；使用 `priority` 的插件最低平台版本为 v2.0.4.4。普通插件不修改时继续使用默认顺序，不会自动提级。
+
+#### 修改原则
+
+1. 在 `ctx.on_message` 的 `pattern` 中精确匹配命令，明确 `outgoing=True, incoming=False`。
+   同时保留插件原有开关、命令前缀、账号和会话限制，避免匹配普通聊天。
+2. 命令短入口使用 `interactive=True, priority=100`，保留必要的本地权限及参数检查。
+3. 长命令编辑状态前保存原始命令文字及所需引用标识。先编辑“处理中…”；不要先请求模型、
+   读取 SQLite、获取回复或下载图片。带附件命令可另发状态消息，不删除或破坏原图。
+   `.zf` 等短操作优先直接发出第一条结果，不为统一样式额外增加一次状态 RPC。
+   状态可按阶段更新，但不要为了动画频繁编辑导致限流。
+4. 首次编辑后，将原有长业务放到 `ctx.execute("command:ai", callback)`；用
+   `ctx.create_task(..., name="ai-command")` 管理该 coroutine，然后让事件入口返回。
+   `command:ai` 是示例操作名，按实际插件使用固定名称，不放聊天内容或账号标识。
+5. 不要直接使用裸 `asyncio.create_task`，不要只给整个耗时 handler 加上 `interactive=True`
+   就结束改造。后台任务仍须保留并发限制、超时、授权重检、取消传播和插件停用清理。
+6. 处理后台任务名额不足、授权失效、下载或模型失败等情况，更新当前消息为简短失败状态；
+   `asyncio.CancelledError` 必须重新抛出，不得当作普通错误吞掉。失败提示不泄露 Token。
+7. Session 锁只保护短内存读写，不能在锁内请求 Telegram、AI、HTTP、Browser 或 SQLite。
+8. 不随意增加 `StopPropagation`。只有该命令本来就要求独占处理时才阻止后续处理器，
+   不得截断普通消息及其他插件的命令。
+
+注册示例（命令表达式需按插件现有语法调整）：
+
+```python
+@ctx.on_message(
+    pattern=r"(?i)^\.(?:ai|生图)(?=\s|$)",
+    outgoing=True,
+    incoming=False,
+    interactive=True,
+    priority=100,
+)
+async def command_entry(event):
+    ...  # 短入口：本地检查 → 保存输入 → 首次反馈 → 提交受控长任务
+```
+
+平台授权检查仍在插件回调之前执行，后台执行也会再次检查；不要删除或绕过这些检查。
+
+#### 命令响应验收
+
+- 普通文字命令、回复文字、回复图片、空参数和禁用命令分别测试。
+- 用假的慢下载和慢模型验证：第一次状态编辑先完成，随后才进入长任务。
+- 同一账号不同聊天的命令互不占用会话锁；同一消息不会因监听器重复注册而执行两次。
+- 模型任务达到并发上限时，短入口仍能及时反馈，长任务按资源策略排队或友好拒绝。
+- 停用、重载插件会清理 handler 并取消后台任务，不产生卸载后继续编辑消息的孤儿任务。
+- 没有授权时不能启动业务。不要用改返回值、跳过 gate 或移除原生检查换响应速度。
+- 先使用离线 mock 测试，不要用真实账号批量发命令测试，以免触发 Telegram 限流。
+
+要定位真实部署的剩余延迟，可以临时启用平台的 `AWBOTHUB_INTERACTIVE_PROFILE=1`。
+区分分发、授权/准入、回调前置工作、首次反馈 RPC 和模型耗时；不要把测试结果误说成
+真实网络必然秒回。性能分析默认关闭，完成诊断后关闭即可。
+
+#### 可直接交给插件修改 AI 的要求
+
+```text
+请优化当前 AWBotHub 插件的人形命令首次响应，不改业务行为、不删除授权和资源限制。
+新版平台支持 ctx.on_message/on_edited_message/on_callback 的 priority 整数参数：
+越大越先，同级保留顺序，默认0；interactive=True 是短交互入口，不适合承载整个长任务。
+
+请检查本插件所有 .ai/.生图/.zf 等实际存在的命令：
+1. 在注册处用精确pattern筛选，并保留现有前缀、大小写规则、开关、账号和会话权限。
+2. 短入口使用interactive=True、priority=100；先保存原始输入并完成必要的本地检查。
+   AI等长命令尽快编辑“处理中…”或另发状态，随后再取回复、下载图片、读SQLite或请求模型；
+   不删除或破坏带图命令的原图。.zf等短操作直接发出第一条结果，不加多余状态RPC。
+3. 首次反馈后，将原有耗时业务提交给ctx.create_task(ctx.execute(固定操作名, async回调))，
+   入口及时返回。不要使用裸asyncio.create_task，不把用户内容写进任务名或日志。
+4. 保留长任务的并发、超时、限流、授权检查和停用取消；补上任务名额满、授权拒绝、
+   模型/网络失败的简短状态反馈，CancelledError继续传播。锁内不做网络或数据库操作。
+5. 不随意加StopPropagation，不影响其他命令和普通消息。避免重复注册和重复执行。
+   .zf优先用已有本地引用，保留复读间隔、话题和顺序；发送回执不明确时不自动补发。
+6. 加离线测试：慢下载/慢模型时状态先编辑、饱和时正确排队或拒绝、无授权拒绝、
+   停用重载无孤儿任务、回复图片和普通文本结果保持一致。不要发送真实Telegram命令。
+
+输出实际改动与测试结果，不要只给建议；不支持priority的旧平台需先升级，不能静默吞错。
+```
 
 ### Interactive / 实时插件性能规范
 
@@ -563,6 +656,229 @@ async def check_status(payload):
 助手可以在管理员确认后启用、停用或重载已安装插件，复用系统原有生命周期锁与清理流程；这与插件自行开放的业务动作是两类操作，不需要插件额外适配。业务参数不能借此传入 Python 方法或命令。
 已配对管理员主动进入 `/助手` 模式后，相应 Bot 私聊或企微消息由系统助手处理；未配对、未进入助手模式及普通群消息仍沿用原有分发。插件无需接入助手的图片识别或转写内部接口。
 
+## 界面工具箱
+
+适用于 v2.0.4.2 及以上版本。Vue 配置组件和插件独立功能页都通过 `props.host` 使用这些能力，不需要导入系统内部文件。
+
+### 宿主调用约定
+
+- `await host.getConfig()` 返回配置值对象本身，不是 `{values: ...}` 包装。读取失败不能把默认空值误当作真实配置再自动保存。
+- `await host.saveConfig(values)` 提交对象；不要假定其返回值就是新的完整配置。成功提示后按实际需要重新读取，失败时保留草稿供重试。
+- `await host.callApi(path, {method: 'POST', body: {...}})` 调用当前插件实例的内部接口。查询参数写在 `path` 中，`body` 传对象，不先 `JSON.stringify`。目前 options 只转发 `method` 和 `body`，不支持自定义 `headers`、`signal` 或 `query`。
+- 宿主会拒绝已销毁界面或旧登录会话的迟到响应；这不表示服务端业务已取消，不能据此自动补发安装、删除、发消息等写操作。
+- 获取数据由插件显式发起，组件不会自动轮询或持久化业务草稿。合理合并读取、处理旧响应顺序；不要在每次渲染时请求 API。
+
+工具箱沿用当前主题和手机适配。插件仍可自行设计布局与交互，不必把页面做成系统配置表单。
+
+### 可用能力
+
+| 入口 | 用途 |
+| --- | --- |
+| `host.ui.ConfigForm` | 根据配置 schema 渲染表单，支持 `v-model` 与 `validate()` |
+| `host.ui.FieldInput` | 单独渲染一个配置字段 |
+| `host.ui.CronInput` | 统一 Cron 编辑器 |
+| `host.ui.cron.isValid(value)` / `describe(value)` | 校验 Cron 表达式或生成说明 |
+| `host.ui.DataTable` | 分页表格，手机显示为键值列表 |
+| `host.ui.EmptyState` / `LoadingState` / `ErrorState` | 空白、加载和可重试错误状态 |
+| `host.ui.Dialog` | 由组件状态控制的自定义弹窗 |
+| `await host.confirm(options)` | 返回是否确认的 `boolean` |
+| `await host.dialog.open(options)` | 打开对话框，返回 `{ accepted, value }` |
+| `await host.dialog.alert(options)` | 只有一个确认按钮的提示对话框 |
+| `host.dialog.closeAll()` | 关闭当前插件界面创建的服务式对话框 |
+| `host.toast.success(message)` / `error(message)` | 显示操作结果提示 |
+
+`host` 属于本次打开的插件界面与登录会话，不要把它存到全局或供另一个插件复用。界面销毁或登录状态改变后，服务式对话框会关闭，旧界面也不能继续弹出通知。插件自己创建的计时器、请求和订阅仍应在组件卸载时取消。
+
+### 配置表单与字段
+
+`ConfigForm` 接收 `schema` 和 `v-model`。通过组件 ref 调用 `validate()`，通过后再用 `host.saveConfig()` 保存；前端校验不替代服务端校验。
+
+```vue
+<script setup>
+import { onMounted, ref } from 'vue'
+
+const props = defineProps({ host: { type: Object, required: true } })
+const ConfigForm = props.host.ui.ConfigForm
+const form = ref({ schedule: '0 9 * * *', enabled: false })
+const formRef = ref(null)
+const busy = ref(false)
+const ready = ref(false)
+const schema = {
+  enabled: { type: 'boolean', label: '启用业务处理' },
+  schedule: { type: 'string', format: 'cron', label: '执行时间', required: true },
+}
+
+onMounted(async () => {
+  try {
+    form.value = await props.host.getConfig()
+    ready.value = true
+  } catch (error) {
+    props.host.toast.error(error.message || '读取配置失败')
+  }
+})
+
+async function save() {
+  if (busy.value || !ready.value || !formRef.value?.validate()) return
+  busy.value = true
+  try {
+    await props.host.saveConfig(form.value)
+    props.host.toast.success('配置已保存')
+  } catch (error) {
+    props.host.toast.error(error.message || '保存失败')
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <ConfigForm v-if="ready" ref="formRef" v-model="form" :schema="schema" />
+  <button type="button" :disabled="busy || !ready" @click="save">保存</button>
+</template>
+```
+
+只需要单个字段时使用 `FieldInput`，传入 `spec`、`value`、`name`，监听 `update`。例如：
+
+```vue
+<component
+  :is="host.ui.FieldInput"
+  name="schedule"
+  :spec="{ type: 'string', format: 'cron', label: '执行时间' }"
+  :value="form.schedule"
+  @update="form.schedule = $event"
+/>
+```
+
+`ConfigForm` 和 `FieldInput` 自动使用当前插件或分身的实例 ID；不要试图改成原插件 ID。敏感值继续按 schema 声明，`getConfig()` 返回的掩码不是明文密钥，不能拿去调用第三方服务；保留未编辑字段时沿用宿主的掩码保留规则，主动查看时按需使用 `host.revealSecret(field)`，不要在初始化时批量读取密钥。
+
+### 分页表格
+
+默认是客户端分页：传入完整 `rows`，用 `v-model:page` 管理当前页。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const props = defineProps({ host: { type: Object, required: true } })
+const DataTable = props.host.ui.DataTable
+const page = ref(1)
+const columns = [
+  { key: 'name', label: '任务' },
+  { key: 'count', label: '成功次数', numeric: true },
+]
+const rows = [
+  { id: 'demo-1', name: '示例任务一', count: 3 },
+  { id: 'demo-2', name: '示例任务二', count: 5 },
+]
+</script>
+
+<template>
+  <DataTable
+    v-model:page="page"
+    :columns="columns"
+    :rows="rows"
+    :page-size="20"
+    row-key="id"
+    caption="任务记录"
+    empty-title="尚无任务记录"
+  />
+</template>
+```
+
+主要参数与扩展：
+
+- `columns`：每列包含 `key`、`label`，可设 `numeric`；`format(value, row)` 返回展示文字。
+- `rowKey`：稳定且唯一的行键字段名，也可传入 `(row) => key`。
+- `loading`、`error`：展示加载或错误状态；监听 `retry` 自行重新请求。
+- `cell-字段名` 插槽：接收 `{ row, value, index }`，用于状态标签或操作按钮。`index` 是当前页内的位置，不是稳定行 ID。
+- `empty` 插槽：放置无数据时的操作，例如“新建记录”。
+- `page-change`：参数 `{ page, pageSize }`。组件不会自行调用 API。
+
+服务端分页需同时设置 `server-side` 和真实 `total`，`rows` 只传当前页数据；监听 `page-change` 后自行请求该页。不要只传当前页却使用默认客户端分页，否则会错误地只计算这一页。异步请求还应处理取消与新旧响应顺序，避免快速翻页时旧数据覆盖新页。
+
+表格默认转义文字，不把返回值当成 HTML。需要特殊展示时使用 Vue 插槽，不要直接渲染不可信 HTML。
+
+### 空白、加载与错误状态
+
+```vue
+<component :is="host.ui.LoadingState" v-if="loading" label="正在读取记录" />
+<component
+  :is="host.ui.ErrorState"
+  v-else-if="error"
+  title="暂时无法读取记录"
+  :message="error"
+  :busy="loading"
+  @retry="reload"
+/>
+<component
+  :is="host.ui.EmptyState"
+  v-else-if="!rows.length"
+  title="尚无记录"
+  description="完成第一次操作后，记录会显示在这里。"
+>
+  <button type="button" @click="createRecord">新建记录</button>
+</component>
+```
+
+`ErrorState` 可用 `retry-label` 修改按钮文字、`:retryable="false"` 隐藏重试按钮。错误文字应说明下一步，不要包含 Token、Cookie、手机号或原始敏感响应。
+
+### 确认框与服务式对话框
+
+```js
+const accepted = await host.confirm({
+  title: '清空记录',
+  message: '此操作会删除当前插件保存的记录，是否继续？',
+  confirmText: '清空',
+  cancelText: '取消',
+  danger: true,
+})
+if (!accepted) return
+await host.callApi('records/clear', { method: 'POST' })
+```
+
+选项包括 `title`、`message`、`confirmText`、`cancelText`、`danger` 和 `width`。只读提示可使用 `await host.dialog.alert({ title, message })`。
+
+自定义内容通过 `component` 与 `props` 传入：
+
+```js
+const result = await host.dialog.open({
+  title: '选择记录',
+  component: RecordPicker,
+  props: { initialId: 'demo-1' },
+  width: 720,
+})
+if (result.accepted && result.value !== undefined) {
+  selectedId.value = result.value
+}
+```
+
+`RecordPicker` 接收 `close(value)` 与 `cancel()` props：选择完成后调用 `close(id)`，取消时调用 `cancel()`。底部普通“确定”按钮只表示确认，不会自动提取组件内部数据；需要返回值时必须由自定义组件调用 `close(value)`，并在调用方检查 `value`。
+
+### 由组件控制的弹窗
+
+需要处理状态、复杂页脚或保存中禁止误关时，使用 `host.ui.Dialog`：
+
+```vue
+<component
+  :is="host.ui.Dialog"
+  v-model="open"
+  title="编辑记录"
+  description="保存前请确认内容。"
+  :busy="saving"
+  :width="640"
+>
+  <RecordEditor v-model="draft" />
+  <template #footer>
+    <button type="button" :disabled="saving" @click="open = false">取消</button>
+    <button type="button" :disabled="saving" @click="saveRecord">保存</button>
+  </template>
+</component>
+```
+
+组件统一处理焦点、`Esc`、遮罩与手机适配。`busy` 时不会因 `Esc`、遮罩或关闭按钮而误关，但作者仍可主动修改 `v-model` 关闭；页脚的业务按钮需要自行绑定禁用状态。`:dismissible="false"` 可关闭常规退出入口，此时必须提供可理解的完成或取消路径。
+
+工具箱不会替插件自动保存或判断草稿是否可丢弃；需要时由作者在离开前调用 `host.confirm()`。不要嵌套多层确认，也不要用循环弹窗阻止用户离开。
+
 ## 企业微信统一消息回调
 
 插件可使用系统已配置的企业微信自建应用回调，接收文字、图片、文件和菜单按钮事件，
@@ -738,6 +1054,67 @@ async def setup(ctx):
 推荐使用 `async def` 回调。系统也支持普通同步函数，并将其放入工作线程运行，避免阻塞 Telethon 事件循环。同步函数返回 awaitable 时系统仍会等待其完成。没有有效时间字段的系统会拒绝注册并写入错误日志。
 
 停用时系统会移除事件、调度、Webhook 和动作，并取消通过 `ctx.create_task()` 创建的后台任务。不要直接创建系统无法追踪的永久任务。
+
+### 任务进度
+
+`ctx.report_progress(percent=None, step=None) -> bool` 是同步方法，不要 `await`。在当前正在执行的系统调度任务中调用，可向“任务进度”上报百分比和阶段：
+
+```python
+async def setup(ctx):
+    async def refresh():
+        ctx.report_progress(percent=0, step="读取统计")
+        stats = await ctx.storage.get("stats", {})
+        ctx.report_progress(percent=60, step="保存快照")
+        await ctx.storage.set("last_snapshot", stats)
+        ctx.report_progress(percent=100, step="完成")
+
+    ctx.schedule_interval("refresh", refresh, seconds=300)
+```
+
+`percent` 使用有限数值，推荐 0–100，超出范围会截到边界；`step` 是简短的非敏感文字。省略一个参数只更新另一个。正常定时触发与系统“立即运行”同一任务均可上报；任务结束不保证自动补为 100，应由业务在成功完成时明确上报。
+
+没有当前处于 running 的调度上下文时返回 `False`，不会新建任务；普通 Telegram、API、动作或随意创建的后台任务不会因此自动拥有进度条。在有效上下文中更新返回 `True`，不代表业务已经完成。不要向 step 写入密码、Token 或完整响应。
+
+### 受控执行
+
+```python
+result = await ctx.execute(
+    "refresh_remote",     # 固定操作名，不包含账号、消息正文或随机 ID
+    refresh_remote,       # 无参数可调用对象；推荐 async def
+    timeout=30,
+    fallback=None,
+    event_data={"source": "manual"},
+)
+```
+
+正式签名为 `await ctx.execute(operation, callback, *, timeout=None, fallback=None, event_data=None)`：
+
+| 参数 | 契约 |
+| --- | --- |
+| `operation` | 稳定、低基数的操作名；系统按插件实例与操作名区分熔断状态。不要使用系统内部的 `schedule:`、`job:`、`action:` 前缀。 |
+| `callback` | 无参函数或 lambda，返回业务结果；返回 awaitable 时会等待。传 `refresh_remote`，不要传已创建的 `refresh_remote()`。自定义同步阻塞工作不会自动转线程，需改异步或明确使用工作线程。 |
+| `timeout` | `None` 使用 `resources.timeout_seconds`，不是无限等待。正数期限包含 Governor 并发排队、取得名额后的授权复查和业务回调；不覆盖进入 Governor 前的授权准备或 fallback，也不会放宽 API / Webhook 等外层期限。当前显式非正值可关闭本层期限，但不推荐用于常规业务。 |
+| `fallback` | 可选无参降级函数；只处理熔断拒绝、业务异常或业务已开始后的超时。不是自动重试，不处理取消、授权拒绝、队列满或尚未进入业务的排队超时。它自身不受本层 timeout 保护，应短小、只读并自设 I/O 超时。 |
+| `event_data` | 可选少量非敏感诊断字典，不是 callback 参数，也不是可靠的持久业务存储。 |
+
+并发名额按插件运行实例管理，账号上下文共用该实例的资源预算。队列满或插件停用/重载会拒绝准入；排队超时时业务尚未开始，不应当作已经执行失败后盲目重试。业务异常和业务超时计入该操作的连续失败；达到阈值后暂时熔断，成功会清除连续失败。取消、授权拒绝及资源繁忙不当作普通业务失败。
+
+`asyncio.CancelledError` 始终继续传播，不能用 fallback“恢复”一个已经停用的任务。普通 handler、API、动作和调度回调本来已经受治理，不要在它们内部为整段同一业务再次嵌套 `execute`：这会再次占用并发名额，`max_concurrency=1` 时甚至只能等到超时。精确短 interactive 入口把新长任务交给 `ctx.create_task(ctx.execute(...))` 是不同场景，参见[人形命令响应优化](#人形命令响应优化)。
+
+### 资源预算与后台清理
+
+`__plugin__["resources"]` 的默认值与范围：
+
+| 字段 | 默认 | 范围 |
+| --- | --- | --- |
+| `timeout_seconds` | 120 秒 | 1–1800 |
+| `max_concurrency` | 8 | 1–100 |
+| `max_pending_tasks` | 64 | 1–1000 |
+| `max_background_tasks` | 32 | 1–500 |
+| `failure_threshold` | 5 | 1–100 |
+| `recovery_seconds` | 60 秒 | 1–3600 |
+
+`max_pending_tasks` 是等待执行名额的队列上限，不是运行并发数；`max_background_tasks` 是 `ctx.create_task` 的后台任务上限。后台任务需自行处理可预期的网络和业务失败，但取消仍须传播。额外打开的客户端、临时资源等通过 `ctx.add_cleanup(callback)` 登记，插件不要去清理系统共享依赖、其他插件数据或不属于自己的浏览器进程。
 
 ## 系统服务
 
@@ -1032,16 +1409,37 @@ GET /api/dashboard/widgets/hello_world/overview
 
 ```python
 async def setup(ctx):
-    @ctx.on_api("status")
+    @ctx.on_api("status", methods=["GET"])
     async def status(request):
+        return {"ok": True, "recent": await ctx.storage.get("recent", [])}
+
+    @ctx.on_api("records", methods=["GET"])
+    async def read_records(request):
+        return {"records": await ctx.storage.get("records", [])}
+
+    @ctx.on_api("records", methods=["DELETE"])
+    async def clear_records(request):
+        await ctx.storage.delete("records")
         return {"ok": True}
 ```
 
-也支持 `ctx.on_api("status", status)`。回调接收与下文 Webhook 相同的请求对象，
-通过 `request.method`、`request.query`、`request.json` 读取请求；一个路径的不同 HTTP 方法由回调处理。
-插件必须启用并完成初始化后才能调用，停用时接口自动移除。
+签名为 `ctx.on_api(path, callback=None, *, methods=None)`，支持装饰器或
+`ctx.on_api("status", status, methods="GET")`。对外可用方法为 GET、POST、PUT、PATCH、DELETE；
+方法名不区分大小写，推荐显式区分只读查询与写操作。
+
+`methods=None` 保留同路径通配回调，不是“仅 GET”。分发优先级为：对应方法的内部 API →
+同路径通配内部 API → 同名 Webhook。新增显式方法时，仍保留的旧通配或 Webhook
+可能继续接收其他方法；若要限制只读/写入入口，不能同时留下相同路径的通配实现。
+GET 回调也必须由作者保证没有业务副作用，不能仅凭方法名视为安全。
+
+回调接收与下文 Webhook 相同的请求对象，通过 `request.method`、`request.query`、
+`request.json` 读取请求；校验输入、业务权限及重复提交。返回普通字典、列表或基础值时由系统序列化为 JSON。
+请求体上限 20 MiB；不要把大附件、Token 或原始异常放入响应。
+
+插件必须启用并完成初始化后才能调用，停用时接口自动移除；账号模式只由主上下文注册，
+命名分身通过当前 `host` 自动定位自己的接口。不要硬编码原插件 ID。
 内部 API 无需注册公开 Webhook，也不使用 Webhook 密钥；仅注册 `on_api` 的接口不会通过公开 Webhook 路径暴露。
-配置页内部接口应使用 `on_api` 注册。管理员 API 也可调用同名的 `on_webhook` 接口；两者同名时内部 API 优先。
+配置页内部接口应使用 `on_api` 注册，用户界面调用约定见[宿主调用约定](#宿主调用约定)。
 
 ## Webhook
 
@@ -1091,6 +1489,11 @@ Webhook 路径必须与注册值完全一致（这里的 `receive` 不能改成 
 
 条目也可直接放在顶层。清单中的 ID、版本和作用域必须与 `__plugin__` 一致。安装后默认不启用。
 
+- 只读取 `manifest_v2.json`；`manifest.json` 属于不受当前插件接口支持的旧清单，不能只改文件名就认定插件已适配。
+- 仓库可使用 `plugins/` 或 `plugins_v2/` 等目录；清单的 `path` 必须是对应单文件或目录入口的仓库根相对路径，不能填网页浏览链接、本机绝对路径或越界路径。
+- 目录插件需一同发布运行资源及已经构建好的 `frontend/dist`。不要把开发缓存、虚拟环境、凭据、账号 Session 和运行数据打进插件包。
+- 保持插件 ID 稳定，更新时同步入口元数据与市场清单；来源匹配不能仅凭显示名称。
+
 ## 发布前检查
 
 发布前验证 Windows/Linux、停用与重载清理、`standalone` 无账号运行，以及依赖失败不影响其他插件。
@@ -1105,4 +1508,4 @@ Webhook 路径必须与注册值完全一致（这里的 `receive` 不能改成 
 8. 临时交互状态使用 `ctx.sessions`，高频 Telegram 输出按需使用 `ctx.delivery`。
 9. 不吞掉 `CancelledError`，不创建系统无法追踪的永久后台任务。
 
-硬性规则见 [SPEC.md](SPEC.md)。
+开发或交给 AI 修改插件时，以本文的接口、生命周期、权限和发布检查为准；不要把专题导航页当作另一份规范。维护平台自身的系统级约束另见 [SPEC.md](SPEC.md)，外部 REST 调用另见 [API.md](API.md)。

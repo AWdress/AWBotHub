@@ -106,7 +106,7 @@ bridge 模式可同时设置 `AWBOTHUB_PORT`（宿主映射端口）和 `AWBOTHU
 
 ## 想自己写插件？
 
-开发教程和示例见 [插件开发指南](docs/PLUGIN_GUIDE.md)，对接其他服务见 [API 文档](docs/API.md)。
+开发教程和示例见 [插件开发规范](docs/PLUGIN_GUIDE.md)，对接其他服务见 [API 文档](docs/API.md)。
 
 ## 常见问题
 
