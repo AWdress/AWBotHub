@@ -8,13 +8,13 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
-v2.0.4.5 修复插件启停、账号删除和设置保存中的异常与并发问题，改善 Cookie 服务与任务日志，详见[更新日志](CHANGELOG.md#v2045)。
+v2.0.4.6 修复插件市场安装、更新和错误提示，改进下载失败恢复与跨页面更新进度，详见[更新日志](CHANGELOG.md#v2046)。
 
 ## 系统宣传片
 
 78 秒了解 AWBotHub 的主要功能与界面。
 
-https://github.com/user-attachments/assets/0d3c855a-1549-472e-ba4e-a4c6edf9e5af
+[观看 78 秒系统宣传片](https://www.awhub.cn/assets/awbothub-demo.mp4?v=20261120)
 
 [下载 1080p 原片](https://www.awhub.cn/assets/awbothub-demo.mp4?v=20261120)
 
