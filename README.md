@@ -8,7 +8,7 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
-v2.0.4.9 修复 SOCKS5 连接超时、插件市场缓存和 Telegram 账号会话冲突，详见[更新日志](CHANGELOG.md#v2049)。
+v2.0.5.0 修复插件市场状态更新和 CookieCloud 同步问题，改善透明主题文字显示，详见[更新日志](CHANGELOG.md#v2050)。
 
 ## 系统宣传片
 
