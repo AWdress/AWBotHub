@@ -12,11 +12,11 @@ v2.0.5.0 修复插件市场状态更新和 CookieCloud 同步问题，改善透�
 
 ## 系统宣传片
 
-78 秒了解 AWBotHub 的主要功能与界面。
+跟着系统助手星澜，用 84 秒看看 AWBotHub 如何管理 Telegram 账号、运行插件、安排任务和发送通知。
 
-[观看 78 秒系统宣传片](https://www.awhub.cn/assets/awbothub-demo.mp4?v=20261120)
+[![点击播放 AWBotHub 宣传片，星澜带你了解平台](docs/assets/awbothub-orbit.jpg)](https://www.awhub.cn/assets/awbothub-demo.mp4?v=28ca0b13)
 
-[下载 1080p 原片](https://www.awhub.cn/assets/awbothub-demo.mp4?v=20261120)
+[在线观看](https://www.awhub.cn/assets/awbothub-demo.mp4?v=28ca0b13) · [下载 1080p 原片（168 MB）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.0/AWBotHub.mp4)
 
 ## 它能做什么
 
