@@ -8,7 +8,7 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
-v2.0.5.0 修复插件市场状态更新和 CookieCloud 同步问题，改善透明主题文字显示，详见[更新日志](CHANGELOG.md#v2050)。
+v2.0.5.1 加快了插件图标首次显示，修复了页面状态丢失、设置刷新和 CookieCloud 同步问题。详见[更新日志](CHANGELOG.md#v2051)。
 
 ## 系统宣传片
 
