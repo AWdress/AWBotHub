@@ -1310,15 +1310,19 @@ generated = await ctx.ai.generate_image("一张蓝绿色的极简海报")
 更新系统浏览器，也不应读取、保存或传入 CloakBrowser Key。
 
 直接调用 CloakBrowser `launch*` 接口时，插件仍须声明 `cloakbrowser` 依赖，版本范围必须包含
-镜像内置的 `0.7.3`；需要 GeoIP 时声明 `cloakbrowser[geoip]`。系统复用兼容的内置组件与依赖，
+镜像内置的 `0.8.1`；需要 GeoIP 时声明 `cloakbrowser[geoip]`。系统复用兼容的内置组件与依赖，
 不会另装一套浏览器。组件和内核随系统镜像更新，不通过 SDK 单独在线升级。
 
-Linux AMD64 和 ARM64 均包含 Stable `158.0.8127.36.1`、Preview `158.0.8127.36.2`；
-Windows x64 原生运行包仅提供 Stable `158.0.8127.36.1`。`release_channel` 只能选择当前平台已包含的
+Linux AMD64、Linux ARM64 和 Windows x64 原生运行包均包含 Stable `159.0.8154.58.4`、
+Preview `159.0.8154.58.6`。`release_channel` 只能选择当前平台已包含的
 通道，`browser_version` 也只能指定已包含的版本；不兼容的请求会报错，不会下载替代版本。
 不要传入 `license_key` 或设置自定义浏览器路径。各架构的版本见
 [Cookie 与浏览器](guide/Cookies-and-Browser.md)。GeoIP 数据库及插件自己的其他
 资源仍可能需要按实际功能准备。
+
+直接调用 SDK 时，除持久化目录外建议使用关键字参数。`0.8.1` 移除了上下文启动接口的 `viewport`
+位置参数，旧的位置参数可能错位。启动时不要指定非空 `viewport` 或 `no_viewport=False`；
+需要自定义窗口大小时使用 `args=["--window-size=1440,900"]`。使用 `ctx.browser` 的插件无需传这些参数。
 
 浏览器支持多个会话同时运行，插件任务自身的并发、超时和队列限制仍然有效。插件必须在 `finally` 中关闭 Browser 或持久化 Context，异步接口需要
 `await browser.close()` 或 `await context.close()`；只关闭 Page 不会释放浏览器资源，会继续占用

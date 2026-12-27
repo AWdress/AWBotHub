@@ -8,7 +8,7 @@
 
 第一次使用可从 [详细使用手册（Wiki）](https://github.com/AWdress/AWBotHub/wiki) 开始。遇到问题时，请先查看 [常见问题](#常见问题) 和运行日志。
 
-v2.0.5.3 按实际操作统计插件活跃度，空轮询不再累加次数，并完善通知合并与任务结果显示。详见[更新日志](CHANGELOG.md#v2053)。
+v2.0.5.4 更新内置浏览器组件与 Stable、Preview 内核，并精简插件卡片标识，让名称和状态显示更清楚。详见[更新日志](CHANGELOG.md#v2054)。
 
 ## 系统宣传片
 
@@ -47,7 +47,7 @@ v2.0.5.3 按实际操作统计插件活跃度，空轮询不再累加次数，�
 
 Docker 镜像为 `awdress/awbothub`。使用 `awdress/awbothub:latest` 跟随更新；需要固定版本时，从[发行版](https://github.com/AWdress/AWBotHub/releases)选择所需版本，把 `latest` 换成对应的镜像标签。Docker 会在 Linux x86_64（`amd64`）和 ARM64（`arm64`）中自动选择，无需更换镜像名。64 位 ARM 服务器、NAS 和树莓派可使用；不支持 32 位 ARM 系统。插件的第三方依赖仍需支持对应架构。
 
-镜像已包含 CloakBrowser 组件 **0.7.3** 和对应架构的浏览器内核，首次使用不需要另外安装组件、下载内核或填写 CloakBrowser Key。Linux AMD64 与 ARM64 均包含 Stable **158.0.8127.36.1** 和 Preview **158.0.8127.36.2**。Windows x64 原生运行包使用同版组件，仅提供 Stable **158.0.8127.36.1**，不提供 Preview；Docker 镜像仍只支持上述 Linux 架构。组件和内核随系统更新；数据目录中已有的缓存会保留，不会因更新自动清空。使用说明见 [Cookie 与浏览器](docs/guide/Cookies-and-Browser.md)。
+镜像内置 CloakBrowser **0.8.1** 和对应架构的浏览器内核，首次使用不需要另外安装组件、下载内核或填写 CloakBrowser Key。Linux AMD64、Linux ARM64 和 Windows x64 原生运行包均提供 Stable **159.0.8154.58.4** 和 Preview **159.0.8154.58.6**。Docker 镜像仅支持上述两种 Linux 架构。组件和内核随系统更新，保留数据目录中已有的缓存。使用说明见 [Cookie 与浏览器](docs/guide/Cookies-and-Browser.md)。
 
 在 Linux 服务器执行下面这一条命令：
 

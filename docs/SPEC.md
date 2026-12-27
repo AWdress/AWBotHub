@@ -76,8 +76,8 @@ Vue 插件暴露 `./Config`，随插件发布构建好的 `frontend/dist/remoteE
 
 插件通过托管接口使用浏览器、AI 和 Cookie，不自行读取系统密钥或 Telegram Session。
 
-- `ctx.browser` 复用系统镜像内置的 CloakBrowser 和代理设置，支持多个会话同时运行，不需要 CloakBrowser Key。插件任务自身的并发、超时和队列限制仍然有效。直接使用 SDK 的插件仍须声明与内置 `0.7.3` 兼容的依赖；需要 GeoIP 时声明对应 extra。组件与内核随系统镜像更新，插件不要自行安装、在线更新或设置自定义浏览器路径；使用完正常关闭 Browser/Context。
-- Linux AMD64 与 ARM64 的 Stable/Preview 均为 `158.0.8127.36.1`、`158.0.8127.36.2`；Windows x64 原生运行包仅提供 Stable `158.0.8127.36.1`。指定版本时必须匹配当前平台已有的通道与内核，不得混用不同架构的内核文件。
+- `ctx.browser` 复用系统镜像内置的 CloakBrowser 和代理设置，支持多个会话同时运行，不需要 CloakBrowser Key。插件任务自身的并发、超时和队列限制仍然有效。直接使用 SDK 的插件仍须声明与内置 `0.8.1` 兼容的依赖；需要 GeoIP 时声明对应 extra。组件与内核随系统镜像更新，插件不要自行安装、在线更新或设置自定义浏览器路径；使用完正常关闭 Browser/Context。
+- Linux AMD64、Linux ARM64 和 Windows x64 原生运行包均提供 Stable `159.0.8154.58.4`、Preview `159.0.8154.58.6`。指定版本时必须匹配当前平台已有的通道与内核，不得混用不同架构的内核文件；Docker 镜像仅支持两种 Linux 架构。
 - AI 只使用管理员分配的模型与能力，插件不要另存系统服务地址或密钥。
 - Cookie 必须声明 `cookie_domains`，接口只读，按域名、路径和有效期筛选；不得绕过授权读取完整 Cookie 存储。
 - 第三方 Python 包在元数据 `requirements` 声明。系统启用前安装缺失或版本不符的依赖，目录为共享的持久化 `data/plugin_deps`，不是每插件独立环境。

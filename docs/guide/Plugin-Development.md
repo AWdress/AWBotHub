@@ -194,9 +194,11 @@ ctx.schedule_cron("daily", daily, hour=9, minute=0)
 
 ### CloakBrowser 依赖与资源释放
 
-系统镜像已包含 CloakBrowser 组件和配套内核，插件优先使用 `ctx.browser`。直接调用 CloakBrowser `launch*` 接口的插件仍须在元数据中声明 `cloakbrowser` 依赖，版本范围应包含镜像内置的 `0.7.3`；需要 GeoIP 功能时声明 `cloakbrowser[geoip]`。系统会复用兼容的内置组件与依赖，不另装一套浏览器。
+系统镜像已包含 CloakBrowser 组件和配套内核，插件优先使用 `ctx.browser`。直接调用 CloakBrowser `launch*` 接口的插件仍须在元数据中声明 `cloakbrowser` 依赖，版本范围应包含镜像内置的 `0.8.1`；需要 GeoIP 功能时声明 `cloakbrowser[geoip]`。系统会复用兼容的内置组件与依赖，不另装一套浏览器。
 
-Linux AMD64 与 ARM64 镜像均包含 Stable `158.0.8127.36.1`、Preview `158.0.8127.36.2` 两个通道；Windows x64 原生运行包仅提供 Stable `158.0.8127.36.1`。直接调用 SDK 时可通过 `release_channel` 选择通道；指定 `browser_version` 时也必须是当前平台已包含的版本。请求不存在的通道或版本会报错，不会临时下载替代内核。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+Linux AMD64、Linux ARM64 和 Windows x64 原生运行包均包含 Stable `159.0.8154.58.4`、Preview `159.0.8154.58.6` 两个通道。Docker 镜像仅支持两种 Linux 架构。直接调用 SDK 时可通过 `release_channel` 选择通道；指定 `browser_version` 时也必须是当前平台已包含的版本。请求不存在的通道或版本会报错，不会临时下载替代内核。具体版本见 [Cookie 与浏览器](Cookies-and-Browser.md)。
+
+直接调用 SDK 时，除持久化目录外建议使用关键字参数。`0.8.1` 移除了上下文启动接口的 `viewport` 位置参数；启动时不要指定非空 `viewport` 或 `no_viewport=False`。需要自定义窗口大小时使用 `args=["--window-size=1440,900"]`。使用 `ctx.browser` 的插件无需传这些参数。
 
 不需要填写 CloakBrowser Key，也不要传入 `license_key`、设置自定义浏览器路径或在插件中运行安装、更新命令。组件与内核随系统镜像更新。GeoIP 数据库及插件自己的其他资源，仍可能需要按实际功能准备。
 
