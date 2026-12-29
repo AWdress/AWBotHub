@@ -25,6 +25,6 @@
 
 ---
 
-更新日期：2026-11-24
+更新日期：2026-12-29
 
 [版本发布](https://github.com/AWdress/AWBotHub/releases) · [问题反馈](https://github.com/AWdress/AWBotHub/issues)

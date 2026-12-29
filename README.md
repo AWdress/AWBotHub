@@ -12,11 +12,11 @@ v2.0.5.5 更新工作台和助手交互，新增浅色主题和助手加载动�
 
 ## 系统宣传片
 
-跟着系统助手星澜，用 84 秒看看 AWBotHub 如何管理 Telegram 账号、运行插件、安排任务和发送通知。
+星澜用 84 秒带你看新版工作台。从登录 Telegram 账号、安装插件到安排任务和查看通知，还能看到暖橙、小枢和星澜一起敲键盘。
 
-[![点击播放 AWBotHub 宣传片，星澜带你了解平台](docs/assets/awbothub-orbit.jpg)](https://www.awhub.cn/assets/awbothub-demo.mp4?v=28ca0b13)
+[![下载 AWBotHub 宣传片，星澜带你看平台](docs/assets/awbothub-orbit.jpg)](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
 
-[在线观看](https://www.awhub.cn/assets/awbothub-demo.mp4?v=28ca0b13) · [下载 1080p 原片（168 MB）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.0/AWBotHub.mp4)
+[下载宣传片（MP4，1080p，约 159 MiB）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
 
 ## 它能做什么
 
