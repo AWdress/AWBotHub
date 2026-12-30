@@ -6,7 +6,9 @@ AWBotHub 是一个通过网页管理 Telegram Bot、用户账号和插件的系�
 
 系统通过 Docker 镜像安装，安装文件和版本信息见 [项目主页](https://github.com/AWdress/AWBotHub)。
 
-[下载 84 秒宣传片（1080p，MP4）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)，跟着星澜了解账号、插件、定时任务和通知。
+[在线播放宣传片](https://awdress.github.io/AWBotHub/) · [下载 1080p 原片](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
+
+跟着星澜，用 84 秒了解账号管理、插件、定时任务和通知。
 
 ![AWBotHub 运行概览（演示数据）](images/status.jpg)
 
@@ -82,7 +84,7 @@ AI、CookieCloud、浏览器仿真和开放 API 都是按需使用的功能。�
 
 ## 平台宣传片
 
-[![星澜带你看 AWBotHub，点击下载 1080p 宣传片](../assets/awbothub-orbit.jpg)](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
+[![星澜带你看 AWBotHub，点击播放 1080p 宣传片](../assets/awbothub-orbit.jpg)](https://awdress.github.io/AWBotHub/)
 
 ## 版本与反馈
 

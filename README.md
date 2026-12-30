@@ -14,9 +14,9 @@ v2.0.5.5 更新工作台和助手交互，新增浅色主题和助手加载动�
 
 星澜用 84 秒带你看新版工作台。从登录 Telegram 账号、安装插件到安排任务和查看通知，还能看到暖橙、小枢和星澜一起敲键盘。
 
-[![下载 AWBotHub 宣传片，星澜带你看平台](docs/assets/awbothub-orbit.jpg)](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
+[![在线播放 AWBotHub 宣传片，星澜带你看平台](docs/assets/awbothub-orbit.jpg)](https://awdress.github.io/AWBotHub/)
 
-[下载宣传片（MP4，1080p，约 159 MiB）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
+[在线播放](https://awdress.github.io/AWBotHub/) · [下载 1080p 原片（约 159 MiB）](https://github.com/AWdress/AWBotHub/releases/download/v2.0.5.5/AWBotHub-2.0.5.5.mp4)
 
 ## 它能做什么
 

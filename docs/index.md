@@ -3,7 +3,6 @@ layout: null
 permalink: /
 title: AWBotHub 宣传片
 ---
-<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
